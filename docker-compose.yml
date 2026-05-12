@@ -1,0 +1,3 @@
+# Optional services (e.g. future backend). TTS removed — app uses browser voices only.
+
+services: {}

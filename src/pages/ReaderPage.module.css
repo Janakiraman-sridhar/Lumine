@@ -1,0 +1,923 @@
+/* Full-screen backdrop — centers the reader frame */
+.reader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--color-bg);
+}
+
+/* Constrained reader frame — matches the app's max-width */
+.readerFrame {
+  position: relative;
+  width: 100%;
+  max-width: var(--max-width);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Phone: full width (default — no borders) */
+
+/* Tablet: subtle edges so it looks contained */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .readerFrame {
+    border-left: 1px solid rgba(128, 128, 128, 0.1);
+    border-right: 1px solid rgba(128, 128, 128, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* Desktop: full-width immersive layout — no max-width constraint */
+@media (min-width: 1280px) {
+  .readerFrame {
+    max-width: 100%;
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+}
+
+.loadingContent {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  background: inherit;
+}
+
+.loadingContent p {
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.errorText {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+.retryBtn {
+  padding: 10px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: var(--space-sm);
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Top bar */
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  padding-top: calc(var(--space-sm) + var(--safe-top));
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+}
+
+.readerBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+
+.readerBtn:active {
+  opacity: 0.6;
+}
+
+.readerBtnActive {
+  background: rgba(128, 128, 128, 0.15);
+  color: var(--color-primary);
+}
+
+.readerBtnDisabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.topBarCenter {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+  padding: 0 var(--space-sm);
+}
+
+.chapterName {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topBarRight {
+  display: flex;
+  gap: 2px;
+}
+
+/* Viewer wrapper — paginated modes */
+.viewerWrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Viewer wrapper — scroll mode: allow vertical scrolling */
+.viewerWrapScroll {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* EPUB viewer — paginated */
+.epubViewer {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Allow iframe to receive pointer events for text selection */
+.epubViewer > div {
+  pointer-events: none;
+}
+
+.epubViewer > div > iframe {
+  pointer-events: auto !important;
+}
+
+/* Mobile: add horizontal padding so text doesn't touch edges */
+@media (max-width: 767px) {
+  .epubViewer {
+    left: 16px;
+    right: 16px;
+  }
+}
+
+.epubViewer > div {
+  height: 100% !important;
+}
+
+/* Enable text selection in EPUB viewer */
+.epubViewer iframe,
+.epubViewerScroll iframe {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+  cursor: text !important;
+  position: relative;
+  z-index: 3;
+  pointer-events: auto !important;
+}
+
+.epubViewer iframe *,
+.epubViewerScroll iframe * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: text !important;
+}
+
+/* Ensure iframe body allows selection */
+.epubViewer iframe body,
+.epubViewerScroll iframe body {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: text !important;
+  -webkit-touch-callout: default !important;
+}
+
+/* EPUB viewer — scroll mode: flow naturally */
+.epubViewerScroll {
+  width: 100%;
+  min-height: 100%;
+  overflow: visible;
+  padding: 12px 0;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  z-index: 2;
+  position: relative;
+}
+
+/* Mobile: add horizontal padding so text doesn't touch edges */
+@media (max-width: 767px) {
+  .epubViewerScroll {
+    padding: 12px 16px;
+  }
+}
+
+.epubViewerScroll > div {
+  /* Don't force 100% height in scroll mode — let content flow */
+  min-height: 100%;
+}
+
+/* Reading assist overlays (guided pacing + focus tunnel) */
+.readingAssistLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.focusFadeTop,
+.focusFadeBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc((100% - var(--focus-band-height, 120px)) / 2);
+}
+
+.focusFadeTop {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--tunnel-mask, rgba(255, 255, 255, 0.8)) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.focusFadeBottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--tunnel-mask, rgba(255, 255, 255, 0.8)) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.guidedPacer {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 10px;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: 0 0 8px var(--pacer-color, rgba(150, 150, 150, 0.12));
+  transform: translateY(32px);
+}
+
+.guidedPacer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0),
+    var(--pacer-core-color, rgba(155, 155, 155, 0.6)) 20%,
+    var(--pacer-core-color, rgba(155, 155, 155, 0.6)) 80%,
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.guidedPacerFull {
+  left: 6%;
+  right: 6%;
+}
+
+.guidedPacerLeft {
+  left: 4.5%;
+  right: 51%;
+}
+
+.guidedPacerRight {
+  left: 51%;
+  right: 4.5%;
+}
+
+/* Transparent tap zones - positioned to not block iframe text selection */
+.tapZoneLeft,
+.tapZoneCenter,
+.tapZoneRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.tapZoneLeft {
+  left: 0;
+  width: 30%;
+}
+
+.tapZoneCenter {
+  left: 30%;
+  width: 40%;
+}
+
+.tapZoneRight {
+  right: 0;
+  width: 30%;
+}
+
+/* PDF viewer */
+.pdfViewer {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md);
+  -webkit-overflow-scrolling: touch;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* Mobile: add more horizontal padding so content doesn't touch edges */
+@media (max-width: 767px) {
+  .pdfViewer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.pdfCanvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Page turn indicator */
+.turnIndicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.turnLeft {
+  left: 12px;
+}
+
+.turnRight {
+  right: 12px;
+}
+
+/* Bottom bar wrapper (can contain nav bar + audio bar) */
+.bottomBarWrapper {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(128, 128, 128, 0.1);
+}
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  padding-bottom: var(--space-sm);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+
+/* Safe area on last segment of footer */
+.bottomBarWrapper > *:last-child {
+  padding-bottom: calc(var(--space-sm) + var(--safe-bottom));
+}
+
+.navArrow {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.navArrow:active {
+  opacity: 1;
+}
+
+.bottomCenter {
+  flex: 1;
+}
+
+.sliderTrack {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.sliderFill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(128, 128, 128, 0.2);
+  outline: none;
+  position: relative;
+  z-index: 1;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.pageInfo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.5;
+  padding: 0 2px;
+}
+
+/* ===== TOC panel — frosted glass ===== */
+.panelOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 85%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--shadow-xl);
+  border-right: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  padding-top: calc(var(--space-md) + var(--safe-top));
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.panelHeader h3 {
+  font-size: 18px;
+}
+
+.tocList {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-sm) 0;
+}
+
+.tocItem {
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.7;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.tocItem:active {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.tocNumber {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: rgba(128, 128, 128, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.tocLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tocItemActive {
+  opacity: 1;
+  font-weight: 600;
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.tocItemActive .tocNumber {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.tocEmpty {
+  text-align: center;
+  padding: var(--space-2xl);
+  opacity: 0.5;
+  font-size: 14px;
+}
+
+/* ===== Dictionary panel — frosted glass ===== */
+.dictionaryPanel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 70vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-md) var(--space-lg);
+  padding-bottom: calc(var(--space-xl) + var(--safe-bottom));
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--shadow-xl);
+  border-top: 1px solid rgba(128, 128, 128, 0.12);
+  overflow-y: auto;
+}
+
+.dictionaryContent {
+  padding: var(--space-sm) 0;
+}
+
+.dictionaryWord {
+  margin-bottom: var(--space-lg);
+}
+
+.dictionaryWord h4 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.dictionaryPhonetic {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.dictionaryMeaning {
+  margin-bottom: var(--space-lg);
+}
+
+.dictionaryPartOfSpeech {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: var(--space-sm);
+  text-transform: capitalize;
+}
+
+.dictionaryDefinitions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dictionaryDefinitions li {
+  margin-bottom: var(--space-md);
+  padding-left: var(--space-md);
+  position: relative;
+}
+
+.dictionaryDefinitions li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.dictionaryDefinition {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: var(--space-xs);
+}
+
+.dictionaryExample {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin-top: var(--space-xs);
+  padding-left: var(--space-sm);
+}
+
+.dictionaryError {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.dictionaryLoading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+}
+
+.dictionaryLoading p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* ===== Settings panel — frosted glass ===== */
+.settingsPanel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-md) var(--space-lg);
+  padding-bottom: calc(var(--space-xl) + var(--safe-bottom));
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--shadow-xl);
+  border-top: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+/* Audiobook panel: responsive height so it doesn’t get cut off at the top */
+.audiobookPanel {
+  max-height: 82vh;
+  max-height: 82dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+.modalHandle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  margin: 0 auto var(--space-lg);
+}
+
+.settingsPanel h3 {
+  font-size: 18px;
+  margin-bottom: var(--space-lg);
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+}
+
+.settingRow > span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fontSizeControl {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.fontSizeControl button {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: rgba(128, 128, 128, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.fontSizeControl span {
+  min-width: 40px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Font family select */
+.fontSelect {
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 140px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.fontSelect:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: rgba(128, 128, 128, 0.12);
+}
+
+/* View mode toggle */
+.viewModeOptions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  background: rgba(128, 128, 128, 0.08);
+  border-radius: var(--radius-md);
+  padding: 3px;
+}
+
+.viewModeBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.5;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.viewModeBtn span {
+  font-size: 11px;
+}
+
+.viewModeBtnActive {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.15);
+  font-weight: 600;
+}
+
+/* Mobile: hide double pane option */
+@media (max-width: 767px) {
+  .viewModeBtn[title="Two pages"] {
+    display: none;
+  }
+}
+
+/* Theme options */
+.themeOptions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.themeBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.themeBtnActive {
+  box-shadow: 0 0 0 3px var(--color-primary) !important;
+}
+
+.toggleBtn {
+  margin-left: auto;
+  min-width: 58px;
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.toggleBtnActive {
+  background: rgba(77, 144, 254, 0.2);
+}
+
+.settingRowCompact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.08);
+}
+
+.settingRowCompact > span {
+  font-size: 13px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.rangeInput {
+  flex: 1;
+  accent-color: var(--color-primary);
+}

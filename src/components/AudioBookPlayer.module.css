@@ -1,0 +1,510 @@
+/* Minimal single-row footer player */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+  border-top: 1px solid rgba(128, 128, 128, 0.1);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  color: inherit;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  flex-wrap: wrap;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.iconBtn:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.iconBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.playBtn {
+  background: var(--color-primary);
+  width: 36px;
+  height: 36px;
+}
+
+.playBtn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.progressWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.progressTrack {
+  height: 3px;
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.2s ease;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.miniSelect,
+.metaSelect {
+  padding: 6px 8px;
+  min-height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(128, 128, 128, 0.1);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 88px;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+}
+
+.metaSelect {
+  min-width: 64px;
+}
+
+.smallBtn {
+  padding: 4px 8px;
+  min-height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.smallBtn:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.2);
+}
+.smallBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Dropdown option text: black on light background so options are readable */
+.metaSelect option,
+.miniSelect option,
+.chapterSelect option {
+  color: #111;
+  background: #fff;
+}
+
+.chapterSelect {
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 120px;
+}
+
+.continueLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+.continueLabel input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.coverageLabel {
+  font-size: 10px;
+  opacity: 0.75;
+  color: inherit;
+}
+
+.loadingDot,
+.translatingDot {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.modelLoadWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.modelLoadLabel {
+  font-size: 11px;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.modelLoadTrack {
+  flex: 1;
+  height: 6px;
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.modelLoadFill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+.modelLoadPct {
+  font-size: 11px;
+  opacity: 0.85;
+  min-width: 2.5em;
+  text-align: right;
+}
+
+.loadingMsg {
+  font-size: 10px;
+  opacity: 0.8;
+  text-align: center;
+}
+
+.errorMsg {
+  font-size: 10px;
+  opacity: 0.9;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.warningMsg {
+  font-size: 10px;
+  opacity: 0.95;
+  text-align: center;
+  color: #b45309;
+}
+
+.placeholderMsg {
+  font-size: 12px;
+  opacity: 0.85;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ===== Panel variant — settings-like UI ===== */
+.panel {
+  position: relative;
+  padding-bottom: calc(var(--space-xl, 24px) + var(--safe-bottom, 0px));
+  color: inherit;
+}
+
+.panelHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+  margin-bottom: 4px;
+}
+
+.panelTitle {
+  font-size: 18px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.panelHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.panelClose {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgba(128, 128, 128, 0.1);
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.panelClose:hover {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.panelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.panelRow > span {
+  flex-shrink: 0;
+}
+
+.panelToggle {
+  min-width: 58px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.panelToggleActive {
+  background: rgba(77, 144, 254, 0.2);
+  color: var(--color-primary);
+}
+
+.panelPlayRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px 0;
+}
+
+.panelChapterRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 14px;
+  flex-wrap: wrap;
+}
+
+.panelChapterSelect {
+  flex: 1;
+  min-width: 0;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.panelChapterSelect:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.panelChapterSelect option {
+  color: #111;
+  background: #fff;
+}
+
+.panelContinueLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.panelContinueLabel input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.panelMetaInline {
+  font-size: 11px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.panelIconBtn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.panelIconBtn:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.panelIconBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.panelPlayBtn {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-text-inverse, #fff);
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.1s;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.panelPlayBtn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.panelPlayBtn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.panelPlayBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.panelProgressWrap {
+  padding: 0 0 16px;
+}
+
+.panelProgressTrack {
+  height: 6px;
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.panelProgressFill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}
+
+.panelRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelSelect {
+  margin-left: auto;
+  padding: 8px 12px;
+  min-width: 140px;
+  max-width: 180px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.panelSelect:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.panelSelect option {
+  color: #111;
+  background: #fff;
+}
+
+.panelMeta {
+  font-size: 12px;
+  opacity: 0.7;
+  padding: 8px 0;
+}
+
+.panelWarning {
+  font-size: 12px;
+  color: #b45309;
+  padding: 10px 0;
+  text-align: center;
+}
+
+.panelLoading {
+  font-size: 12px;
+  opacity: 0.85;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.panelError {
+  font-size: 12px;
+  color: var(--color-primary);
+  padding: 8px 0;
+  text-align: center;
+}

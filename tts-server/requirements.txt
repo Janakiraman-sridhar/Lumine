@@ -1,0 +1,13 @@
+# Piper TTS server (lightweight, fast, Hindi + English + Tamil)
+piper-tts>=1.2.0
+fastapi>=0.104.0
+pydantic>=2.0.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+langdetect>=1.0.9
+# For auto-downloading Tamil voice from Hugging Face (Jeyaram-K/piper-tamil-voice)
+huggingface_hub>=0.20.0
+# For /tts/translate (LibreTranslate + MyMemory fallback)
+requests>=2.28.0
+# Offline translation for all Read-in languages. After pip install, run: python install_translate_packages.py
+argostranslate>=1.9.0

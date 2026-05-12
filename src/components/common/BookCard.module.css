@@ -1,0 +1,261 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .card:hover .coverWrap {
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.coverWrap {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-book);
+  background: var(--color-bg-warm);
+  aspect-ratio: 2/3;
+  transition: box-shadow 0.2s ease;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.placeholderCover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: linear-gradient(135deg, var(--color-bg-warm), var(--color-border));
+  color: var(--color-text-secondary);
+}
+
+.placeholderTitle {
+  font-size: 11px;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.progressBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-primary-light);
+  border-radius: 0 3px 3px 0;
+  transition: width 0.3s ease;
+}
+
+.typeBadge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+}
+
+/* Status menu (TBR / Completed) */
+.statusMenuWrap {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: 3;
+}
+
+.statusMenuBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.coverWrap:hover .statusMenuBtn,
+.statusMenuWrap:focus-within .statusMenuBtn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .statusMenuBtn {
+    opacity: 1;
+  }
+}
+
+.statusDropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  min-width: 160px;
+  padding: 4px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border-light);
+  z-index: 10;
+}
+
+.statusDropdownItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.statusDropdownItem:hover {
+  background: var(--color-bg-warm);
+}
+
+/* Read overlay button */
+.readOverlay {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(-50%) translateY(4px);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.3px;
+  z-index: 2;
+}
+
+.coverWrap:hover .readOverlay,
+.card:active .readOverlay {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Always show on touch devices (no hover) */
+@media (hover: none) {
+  .readOverlay {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.progressText {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-top: 2px;
+}
+
+.info {
+  padding: var(--space-sm) 2px 0;
+}
+
+.title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.author {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Size variants */
+.small .coverWrap {
+  width: 90px;
+}
+
+.small .title {
+  font-size: 12px;
+}
+
+.small .author {
+  font-size: 11px;
+}
+
+.medium .coverWrap {
+  width: 130px;
+}
+
+.large .coverWrap {
+  width: 160px;
+}
+
+.large .title {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .medium .coverWrap {
+    width: 150px;
+  }
+
+  .large .coverWrap {
+    width: 180px;
+  }
+}
